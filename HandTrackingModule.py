@@ -47,3 +47,35 @@ class HandDetector:
                 if draw:
                     cv.circle(img, (cx, cy), 5, (255, 0, 0), cv.FILLED)
         return self.lmList
+    
+def main():
+    capture = cv.VideoCapture(0)
+    pTime = 0
+    detector = HandDetector()
+
+    while True:
+        success, img = capture.read()
+        if not success:
+            print("Video capture failed or ended.")
+            break
+
+        img = detector.findHands(img)
+        lmList = detector.findPosition(img, draw=False)
+
+        cTime = time.time()
+        fps = 1 / (cTime - pTime)
+        pTime = cTime
+
+        cv.putText(img, str(int(fps)), (img.shape[1]-50, 40), cv.FONT_HERSHEY_PLAIN,
+                   2, (255, 0, 0), 2)
+
+        cv.imshow("Image", img)
+        if cv.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    capture.release()
+    cv.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
